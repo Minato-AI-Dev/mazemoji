@@ -1,0 +1,55 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>まぜもじ</title><style>*{box-sizing:border-box}body{background:#f8f5eb;color:#28251f;font-family:system-ui,sans-serif;margin:0}main{max-width:520px;margin:auto;padding:20px 16px}h1{margin:0}small{color:#776e60}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px;background:#fff;color:inherit}button:focus-visible{outline:3px solid #7655af}nav{display:flex;gap:8px;margin:18px 0}nav button{flex:1;background:#eee6d6}nav .active{background:#ffd34e}.panel{background:white;padding:20px;border-radius:22px;text-align:center;box-shadow:0 4px 0 #e8e1d4}.slots{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px}.slot{background:#faf5e6;border:2px dashed #ded1b0;width:100px;min-height:84px;font-size:32px}.slot small,.tile small{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mix{background:#ffd34e;width:100%;font-weight:bold;font-size:18px}.mix:disabled{opacity:.45}.big{font-size:52px;margin:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tile{min-width:0;min-height:76px;border:1px solid #e8e1d4;padding:6px}.tile span{font-size:28px;overflow-wrap:anywhere}.chosen{background:#fff1bf;border:2px solid #d5a32c}.tools{display:flex;gap:8px;margin:12px 0}.tools input{min-width:0;flex:1;padding:10px;border:1px solid #ddd;border-radius:12px}.entry{background:white;border-radius:12px;padding:12px;margin:8px 0}.entry p{margin:4px 0}.mut{background:#f3e6ff}.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}footer{text-align:center;margin:20px} [hidden]{display:none!important}</style><main><h1>まぜもじ.</h1><small>混ぜるだけ。世界がおかしくなる。</small><nav><button id="playtab" class="active">まぜる</button><button id="booktab">図鑑 <span id="count">0</span></button></nav><section id="play"><div id="panel" class="panel"><small>絵文字を2つ選ぼう</small><div class="slots"><button class="slot" id="s0" aria-label="素材1を外す">＋</button>×<button class="slot" id="s1" aria-label="素材2を外す">＋</button></div><button class="mix" id="mix" disabled>まぜる！</button><div id="result" aria-live="polite"><div class="big">🧪</div>何が生まれるかな？</div></div><h3>素材ボックス</h3><div class="tools"><input id="search" placeholder="素材を検索" aria-label="素材を検索"><button id="random">おまかせ</button></div><div id="tiles" class="grid"></div></section><section id="book" hidden><h3>発見図鑑</h3><div id="entries"></div></section><footer><small>試作版・端末内セーブ</small><p><button id="reset">データをリセット</button></p></footer></main><script>
+const base=['😊 笑顔','😂 爆笑','😭 涙','💢 怒り','💀 骸骨','💼 仕事','🍙 おにぎり','🐱 猫','💰 お金','🌱 草','🌙 月','📱 スマホ','🔥 炎','❤️ 愛','🙏 祈り','✨ キラキラ','🍜 ラーメン','🛏️ ベッド','⏰ 時計','👀 視線','☕ コーヒー','👻 幽霊','🧊 氷','📅 カレンダー'].map((s,i)=>{let [e,n]=s.split(' ');return{id:'b'+i,e,n}});
+const raw=`0,3|😬|営業スマイル|笑顔の裏で会議が荒れている。
+1,9|🌿|草生える|笑いすぎて緑化が進んだ。
+4,5|🧟|限界社畜|退勤という概念を失った。
+6,7|🍙🐱|おにぎり猫|具材は気分次第。
+2,8|💸|給料日終了|入金と出金が同時に起きた。
+10,11|🌚📱|深夜テンション|明日の自分にすべてを任せる。
+2,23|🗓️😭|月曜日|週に一度やってくる災害。
+14,15|🥹✨|尊い|語彙力が消滅した。
+17,11|🛌📱|永遠に寝ない人|あと5分を3時間続ける。
+10,16|🌙🍜|深夜の罪悪感|スープまで飲んだ。
+19,11|👁️📱|既読監視員|返信速度を観測中。
+16,13|🍜💖|ラーメン信者|替え玉は祈りである。
+0,12|🥵|炎上スマイル|笑っている場合ではない。
+3,12|🤯|怒りの最終形態|もう言語では伝わらない。
+0,2|🥹|情緒迷子|どちらの感情か本人も不明。
+4,8|🪦|金欠の墓|残高が永眠した。
+7,12|😼🔥|炎上猫|今日もネットを騒がせる。
+4,9|🪴|墓場の草|終わりから始まる生命。
+5,18|💼⏰|残業時計|定時だけ表示できない。
+20,5|☕💼|カフェイン社員|血液の半分がコーヒー。
+21,11|👻📱|通知の幽霊|通知音だけ聞こえる。
+12,22|🌫️|蒸気の精霊|争いの結果、消えかけた。
+6,12|🍘|焼きおにぎり|熱意だけは十分だった。
+7,22|🐱🧊|冷やし猫|夏季限定の気まぐれ。
+13,8|💝💸|推し活|財布と幸福度が反比例する。
+18,17|⏰🛏️|二度寝の神|目覚ましを無効化する。
+1,4|💀😂|笑い死に|腹筋の限界を突破した。
+2,14|😭🙏|情緒の祈り|とりあえず天に任せる。
+15,7|😻|キラキラ猫|自分が世界の中心だと思う。
+9,22|🌱🧊|冷凍雑草|春を待ち続ける。
+8,12|💵🔥|散財|お金が光になった。
+16,22|🍜🧊|冷やしラーメン|季節感が迷子。
+6,13|🍙❤️|米への愛|炊飯器が恋人。
+19,21|👁️👻|見てはいけないもの|見なかったことにしよう。
+10,20|🌙☕|徹夜確定|朝日まで営業中。
+0,0|🙂|作り笑い|笑顔を重ねすぎた。
+3,11|💢📱|レスバ戦士|親指だけ異常に発達した。
+5,23|📅💼|休日消失|カレンダーから赤い日が消えた。
+7,14|🐱🙏|猫神様|ちゅーるを供えると機嫌が良い。
+2,6|😭🍙|涙のおにぎり|塩味は天然由来。
+10,21|🌙👻|寝落ち幽霊|夢と現実の境界で迷子。
+13,22|💙🧊|冷めた愛|温め直し不可。
+18,11|⏳📱|時間泥棒|気づいたら1時間経過。
+8,20|💰☕|高級な休憩|財布には厳しい。
+12,15|🎆|謎の祝祭|理由はないが盛り上がる。
+1,2|🤣😭|感情渋滞|笑うか泣くか決められない。
+4,17|💀🛏️|布団の住人|外界との接触を拒否する。
+9,7|🌱🐈|草猫|光合成で気まぐれを維持。
+14,23|🙏📅|祝日祈願|毎週三連休を願う。
+6,21|🍙👻|おにぎりの亡霊|最後の一口に現れる。`;
+const key=(a,b)=>JSON.stringify([a,b].sort()),recipes=new Map();raw.split('\n').forEach((l,i)=>{let [p,e,n,d]=l.split('|');let [a,b]=p.split(',').map(x=>'b'+x);recipes.set(key(a,b),{id:'r'+i,e,n,d})});function add(a,b,id,e,n,d){recipes.set(key(a,b),{id,e,n,d})}add('r0','b5','x0','😬💼','営業スマイル最終形態','笑顔が労働契約に組み込まれた。');add('r2','b20','x1','🧟☕','永久稼働社畜','コーヒーで再起動する。');add('r3','b12','x2','🍙🐱🔥','米の支配者','炊飯器を統治する。');add('r1','b9','x3','🌳😂','大草原','笑いが森林を形成した。');add('r5','b18','x4','🌚⏰','朝までコース','時間の概念が壊れた。');
+const $=id=>document.getElementById(id);let found=[],selected=[];try{const data=JSON.parse(localStorage.getItem('mazemoji-v1')||'[]');if(Array.isArray(data))found=data.filter(x=>x&&typeof x.id==='string'&&typeof x.n==='string'&&typeof x.e==='string')}catch{}const all=()=>[...base,...found];function save(){try{localStorage.setItem('mazemoji-v1',JSON.stringify(found))}catch{}}function el(tag,t){const x=document.createElement(tag);x.textContent=t;return x}function pick(id){if(selected.length===2)selected=[];selected.push(id);render()}function render(){for(let i=0;i<2;i++){let x=all().find(t=>t.id===selected[i]);$('s'+i).replaceChildren();$('s'+i).append(x?x.e:'＋');if(x)$('s'+i).append(el('small',x.n))}$('mix').disabled=selected.length!==2;$('count').textContent=found.length;let q=$('search').value.trim();$('tiles').replaceChildren();all().filter(x=>!q||x.n.includes(q)||x.e.includes(q)).forEach(x=>{let b=el('button','');b.className='tile'+(selected.includes(x.id)?' chosen':'');b.append(el('span',x.e),el('small',x.n));b.onclick=()=>pick(x.id);$('tiles').append(b)});$('entries').replaceChildren();if(!found.length)$('entries').append(el('p','まだ何も発見していないよ。'));found.slice().reverse().forEach(x=>{let a=el('div','');a.className='entry';a.append(el('b',x.e+' '+x.n),el('p',x.d||''),el('small',x.parents||''));$('entries').append(a)})}function combine(){if(selected.length!==2)return;let [a,b]=selected.map(id=>all().find(x=>x.id===id));if(!a||!b)return;let k=key(a.id,b.id),r=recipes.get(k);if(!r){let existing=found.find(x=>x.pair===k&&!x.mutation);r=existing||{id:'u'+crypto.randomUUID(),e:Array.from(a.e+b.e).slice(0,8).join(''),n:Array.from(a.n+'×'+b.n).slice(0,22).join('')+'・謎の合体',d:'なぜ混ぜたのか、本人たちにもわからない。',pair:k}}let roll=Math.random();if(roll<.1){let tier=roll<.01?'バグ級':'変異';r=found.find(x=>x.pair===k&&x.tier===tier)||{id:'m'+crypto.randomUUID(),e:roll<.01?'👁️🌀':'🌀'+r.e,n:tier+'・'+r.n,d:roll<.01?'世界の仕様からはみ出した。':'突然変異で常識を失った。',pair:k,tier,mutation:true}}let fresh=!found.some(x=>x.id===r.id);if(fresh){found.push({...r,parents:a.n+' ＋ '+b.n});save()}selected=[];$('panel').classList.toggle('mut',!!r.mutation);let out=$('result');out.replaceChildren();let pic=el('div',r.e);pic.className='big pop';out.append(el('small',r.mutation?'突然変異！':fresh?'NEW DISCOVERY':'発見済み'),pic,el('h2',r.n),el('p',r.d));let again=el('button','この素材を使う'),share=el('button','共有');again.onclick=()=>{selected=[r.id];render()};share.onclick=async()=>{let t=a.e+' ＋ '+b.e+' ＝ '+r.e+' '+r.n+'\n'+r.d+'\n#まぜもじ';try{if(navigator.share)await navigator.share({text:t});else if(navigator.clipboard){await navigator.clipboard.writeText(t);share.textContent='コピー済み'}else prompt('コピーして共有',t)}catch(e){if(e.name!=='AbortError')prompt('コピーして共有',t)}};out.append(again,share);render()}$('mix').onclick=combine;[0,1].forEach(i=>$('s'+i).onclick=()=>{selected.splice(i,1);render()});$('search').oninput=render;$('random').onclick=()=>{let a=all();selected=[0,1].map(()=>a[Math.floor(Math.random()*a.length)].id);render()};function tab(book){$('play').hidden=book;$('book').hidden=!book;$('playtab').classList.toggle('active',!book);$('booktab').classList.toggle('active',book)}$('playtab').onclick=()=>tab(false);$('booktab').onclick=()=>tab(true);$('reset').onclick=()=>{if(confirm('発見したまぜもじをすべて消しますか？')){found=[];selected=[];save();$('result').replaceChildren(el('p','何が生まれるかな？'));$('panel').classList.remove('mut');render()}};render();
+</script></html>
