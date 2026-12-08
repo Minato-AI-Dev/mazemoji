@@ -29,3 +29,8 @@ Ver.0.2: 合体結果をオリジナルのSVGキャラクターとして描画�
 - [Champon in Nagasaki 01.jpg](https://commons.wikimedia.org/wiki/File:Champon_in_Nagasaki_01.jpg) — ノボホショコロトソ、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)、縮小・トリミング表示。
 - [Flower, red.jpg](https://commons.wikimedia.org/wiki/File:Flower,_red.jpg) — Tn.kuvat、[CC0](https://creativecommons.org/publicdomain/zero/1.0/)。
 - その他の追加イラストはオリジナルSVG。いらすとやの素材は未使用。
+
+
+## Ver.0.4 素材ミックス版
+
+共通の顔型を合体結果の標準描画から外し、結果ID別の写真カタログ・Twemoji（CC BY 4.0）・書類風のオリジナル描画に切り替えました。写真の出典はアプリ下部に記載しています。画像は外部URLを参照し、読み込み失敗時は絵文字にフォールバックします。新幹線・カピバラ・確定申告を追加。既存セーブ、音、突然変異を維持。ブラウザ実機テストおよび公開反映は未確認です。
